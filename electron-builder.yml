@@ -1,7 +1,7 @@
 appId: ru.mdbook.editor
 productName: MDBook Editor
 copyright: © 2026
-electronDist: node_modules/electron/dist
+electronVersion: 44.7.0
 directories:
   output: release
   buildResources: resources
