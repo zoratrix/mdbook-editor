@@ -1,0 +1,42 @@
+appId: ru.mdbook.editor
+productName: MDBook Editor
+copyright: © 2026
+electronDist: node_modules/electron/dist
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  - from: resources/mdbook
+    to: mdbook
+asar: true
+compression: normal
+npmRebuild: false
+electronLanguages:
+  - ru
+  - en-US
+win:
+  icon: resources/icon.ico
+  target:
+    - target: portable
+      arch:
+        - x64
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+  artifactName: MDBook-Editor-${version}-${arch}.${ext}
+portable:
+  artifactName: MDBook-Editor-${version}-portable.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: MDBook Editor
+  artifactName: MDBook-Editor-${version}-setup.${ext}

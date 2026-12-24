@@ -1,0 +1,91 @@
+# ===== Зависимости =====
+node_modules/
+.pnpm-store/
+
+# ===== Сборка приложения =====
+dist/
+dist-electron/
+out/
+release/
+build/
+*.asar
+
+# ===== Данные приложения внутри книги / кэш =====
+.mdbook-editor/
+preview/
+*.log
+*.tmp
+*.tmp-*
+
+# ===== Скачанные локальные бинарники (восстанавливаются скриптом setup) =====
+tools/
+spikes/**/node_modules/
+spikes/**/.npm-cache/
+spikes/**/.electron-dl/
+spikes/**/out/
+spikes/**/dist/
+research/mdbook-lab/book/book/
+research/mdbook-lab/book/dest-inside-book/
+research/mdbook-lab/out/
+research/mdbook-lab/preview/
+
+# ===== Служебные и временные файлы ОС =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Файлы деятельности AI-агента — НЕ КОММИТИТЬ (требование ТЗ, п.13) =====
+CONTEXT.md
+AGENTS.md
+CLAUDE.md
+.deepseek/
+.dsh/
+docs/agent-notes/
+*.agent-notes.md
+
+# временные профили/кэши запуска smoke-тестов
+spikes/**/out-probe/
+spikes/**/userdata/
+
+# локальные копии бинарников и тестовые книги пользователя
+resources/mdbook/mdbook.exe
+test-books/
+.npm-cache/
+
+# сборка и локальные кэши/release
+release/
+.cache/
+.tmp/
+.electron-dev-data/
+.electron-run.log
+.electron*
+
+# сгенерированные файлы браузерной версии
+webapp/server/
+webapp/renderer/
+webapp/node/
+webapp/resources/mdbook/mdbook.exe
+
+# браузерная версия: сгенерированное/локальное
+webapp/node_modules/
+webapp/*.log
+webapp/server.pid
+webapp/server.json
+
+# тестовая книга-образец и временные артефакты
+.sample-book/
+tests/tmp/
+
+# не входит в публичный репозиторий (локальная разработка/материалы)
+/tests/
+/docs/
+/spikes/
+/research/
+/webapp/
+/test-books/
+/CONTEXT.md
+/промпт.md
+/start-editor.bat
+/build-and-package.bat
+
+*.tsbuildinfo
