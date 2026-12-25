@@ -167,6 +167,9 @@ export interface PickedImage {
 
 export interface BookStyleResult {
   changed: boolean
+  /** Оформление книги не тронуто: у книги уже есть собственная тема. */
+  skipped?: boolean
+  reason?: string
   warnings?: string[]
 }
 
@@ -197,10 +200,14 @@ export interface SearchMatch {
 export interface AppSettings {
   lastBookPath?: string
   mdbookPath?: string
+  /** Какой встроенный mdBook использовать: auto — по книге, или точная версия. */
+  mdbookVersion?: MdbookVersionPreference
   autoSaveMs: number
   theme: 'light' | 'dark'
   recentBooks: string[]
 }
+
+export type MdbookVersionPreference = 'auto' | '0.5.4' | '0.4.40'
 
 export interface RendererApi {
   openBookDialog(): Promise<BookData | null>

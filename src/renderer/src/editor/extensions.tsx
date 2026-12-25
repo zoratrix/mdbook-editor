@@ -73,13 +73,20 @@ export const AutoBlockIds = Extension.create({
           let changed = false
           newState.doc.forEach((node, pos) => {
             const name = node.type.name
-            const isTop = name === 'rawBlock' || (BLOCK_TYPES as readonly string[]).includes(name)
+            const isTop =
+              name === 'rawBlock' ||
+              name === 'heroBlock' ||
+              name === 'materialsBlock' ||
+              (BLOCK_TYPES as readonly string[]).includes(name)
             if (!isTop) return
             if (!node.attrs.blockId) {
               tr.setNodeMarkup(pos, undefined, {
                 ...node.attrs,
                 blockId: newBlockId(),
-                blockSupport: name === 'rawBlock' ? 'raw' : 'supported'
+                blockSupport:
+                  name === 'rawBlock' || name === 'heroBlock' || name === 'materialsBlock'
+                    ? 'raw'
+                    : 'supported'
               })
               changed = true
             }

@@ -2,6 +2,15 @@ import type { JSONContent } from '@tiptap/core'
 import type { BlockHint, MdNode, ParsedPage } from '@core/markdown'
 import { assemblePage, parsePage, serializeBlockNode, verifyPage } from '@core/markdown'
 import { mdNodeToPm, pmNodeToMdast } from './convert'
+import {
+  classifyVisualHtml,
+  parseHeroFields,
+  parseMaterialsFields,
+  serializeHeroFields,
+  serializeMaterialsFields,
+  type HeroFields,
+  type MaterialsFields
+} from './htmlBlocks'
 
 export interface BlockSnapshot {
   key: string
@@ -108,6 +117,16 @@ function hydrateImages(
   return result
 }
 
+/** URL картинки для показа в редакторе; при сбое оставляем исходный путь. */
+function displayAsset(src: string, resolveAsset?: (src: string) => string): string {
+  if (!resolveAsset || !src) return src
+  try {
+    return resolveAsset(src)
+  } catch {
+    return src
+  }
+}
+
 /** Собирает документ ProseMirror из Markdown страницы. */
 export function buildDocument(
   text: string,
@@ -142,6 +161,36 @@ export function buildDocument(
       content.push(node)
       snapshot.set(block.id, { key: blockContentKey(node), hint })
       continue
+    }
+    // Знакомые HTML-блоки витрины (hero, сетка карточек) показываем визуально.
+    // Незнакомый HTML остаётся rawBlock ниже.
+    if (block.support === 'raw') {
+      const visualKind = classifyVisualHtml(block.raw)
+      if (visualKind === 'hero') {
+        const data = parseHeroFields(block.raw)
+        if (data) {
+          const node: JSONContent = {
+            type: 'heroBlock',
+            attrs: {
+              ...meta,
+              data,
+              imageDisplay: displayAsset(data.imageSrc, options.resolveAsset)
+            }
+          }
+          content.push(node)
+          snapshot.set(block.id, { key: blockContentKey(node), hint })
+          continue
+        }
+      }
+      if (visualKind === 'materials') {
+        const data = parseMaterialsFields(block.raw)
+        if (data) {
+          const node: JSONContent = { type: 'materialsBlock', attrs: { ...meta, data } }
+          content.push(node)
+          snapshot.set(block.id, { key: blockContentKey(node), hint })
+          continue
+        }
+      }
     }
     if (block.support === 'supported') {
       try {
@@ -211,6 +260,22 @@ export function buildMarkdownFromDoc(
       ordered.push({ id, markdown: String(node.attrs?.blockRaw ?? '') })
       continue
     }
+    if (node.type === 'heroBlock' || node.type === 'materialsBlock') {
+      const snap = built.snapshot.get(id)
+      if (snap && snap.key === blockContentKey(node)) {
+        ordered.push({ id })
+        continue
+      }
+      const raw = String(node.attrs?.blockRaw ?? '')
+      const data = node.attrs?.data as HeroFields | MaterialsFields | undefined
+      const markdown = !data
+        ? raw
+        : node.type === 'heroBlock'
+          ? serializeHeroFields(raw, data as HeroFields)
+          : serializeMaterialsFields(raw, data as MaterialsFields)
+      ordered.push({ id, markdown })
+      continue
+    }
     const snap = built.snapshot.get(id)
     const key = blockContentKey(node)
     if (snap && snap.key === key) {
@@ -254,6 +319,14 @@ export function buildCanonicalMarkdown(doc: JSONContent, eol: 'lf' | 'crlf'): st
       markdown = serializeDetailsOpen(node, eol)
     } else if (node.type === 'detailsClose') {
       markdown = String(node.attrs?.blockRaw ?? '')
+    } else if (node.type === 'heroBlock' || node.type === 'materialsBlock') {
+      const raw = String(node.attrs?.blockRaw ?? '')
+      const data = node.attrs?.data as HeroFields | MaterialsFields | undefined
+      markdown = !data
+        ? raw
+        : node.type === 'heroBlock'
+          ? serializeHeroFields(raw, data as HeroFields)
+          : serializeMaterialsFields(raw, data as MaterialsFields)
     } else {
       const hint = (node.attrs?.blockHint ?? null) as BlockHint | null
       const md = pmNodeToMdast(node, hint)

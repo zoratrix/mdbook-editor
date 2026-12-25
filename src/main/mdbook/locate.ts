@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process'
 import { promises as fs, statSync } from 'node:fs'
 import path from 'node:path'
 import type { MdBookInfo } from '../../shared/types'
+import { MDBOOK_VERSIONS } from './book-version'
 
 export interface MdBookResolution {
   /** Удалось ли найти исполняемый файл. */
@@ -33,6 +34,12 @@ export interface ResolveMdbookOptions {
   resourcesPath?: string
   /** Дополнительные каталоги для поиска (в начало списка). */
   extraDirs?: string[]
+  /**
+   * Версия, которую искать первой (например, 0.5.4 для книги с новой темой).
+   * Если она не найдена, resolveMdbook вернёт found: false — вызывающий код
+   * может повторить поиск без предпочтения.
+   */
+  preferredVersion?: string
 }
 
 /** Приводит результат поиска к общему типу MdBookInfo (для IPC/UI). */
@@ -138,35 +145,52 @@ export async function resolveMdbook(
     attempts.push(`${requested} (путь из настроек)`)
   }
 
+  const preferred = options.preferredVersion?.trim() || undefined
+  const candidates: Array<{ exe: string; source: MdBookResolution['source']; bundled: boolean }> = []
+
   for (const bundled of bundledCandidates(options)) {
-    attempts.push(bundled)
-    if (await isFile(bundled)) {
-      return resolution(bundled, 'bundled', true)
-    }
+    candidates.push({ exe: bundled, source: 'bundled', bundled: true })
   }
-
   for (const dir of options.extraDirs ?? []) {
-    const candidate = path.join(dir, 'mdbook.exe')
-    attempts.push(candidate)
-    if (await isFile(candidate)) {
-      return resolution(candidate, 'common', false)
-    }
+    candidates.push({ exe: path.join(dir, 'mdbook.exe'), source: 'common', bundled: false })
   }
-
   const pathExe = findOnPath('mdbook')
-  if (pathExe) {
-    attempts.push(pathExe)
-    return resolution(pathExe, 'path', false)
+  if (pathExe) candidates.push({ exe: pathExe, source: 'path', bundled: false })
+  for (const candidate of typicalLocations()) {
+    candidates.push({ exe: candidate, source: 'common', bundled: false })
   }
 
-  for (const candidate of typicalLocations()) {
-    attempts.push(candidate)
-    if (await isFile(candidate)) {
-      return resolution(candidate, 'common', false)
+  const seen = new Set<string>()
+  let fallback: MdBookResolution | undefined
+  for (const candidate of candidates) {
+    const key = normalizeKey(candidate.exe)
+    if (seen.has(key)) continue
+    seen.add(key)
+    attempts.push(candidate.exe)
+    if (!(await isFile(candidate.exe))) continue
+    const version = await getVersion(candidate.exe)
+    const found: MdBookResolution = {
+      found: true,
+      path: candidate.exe,
+      version,
+      bundled: candidate.bundled,
+      source: candidate.source
     }
+    if (!preferred || version === preferred) return found
+    if (!fallback) fallback = found
   }
 
   const details = dedupe(attempts).slice(0, 8).join('; ')
+  if (preferred) {
+    return {
+      found: false,
+      bundled: false,
+      error:
+        `mdBook ${preferred} не найден. Проверены: ${details}. ` +
+        (fallback?.version ? `Есть mdBook ${fallback.version}. ` : '') +
+        'Выберите другую версию в строке состояния или укажите путь к mdbook.exe в настройках.'
+    }
+  }
   return {
     found: false,
     bundled: false,
@@ -189,7 +213,14 @@ async function resolution(
 function bundledCandidates(options: ResolveMdbookOptions): string[] {
   const result: string[] = []
   const resources = options.resourcesPath ?? readResourcesPath()
-  if (resources) result.push(path.join(resources, 'mdbook', 'mdbook.exe'))
+  if (resources) {
+    for (const version of MDBOOK_VERSIONS) {
+      result.push(path.join(resources, 'mdbook', version, 'mdbook.exe'))
+      result.push(path.join(resources, `mdbook-${version}`, 'mdbook.exe'))
+    }
+    // Старая однофайловая раскладка resources/mdbook/mdbook.exe.
+    result.push(path.join(resources, 'mdbook', 'mdbook.exe'))
+  }
 
   const roots = new Set<string>()
   if (options.projectRoot) roots.add(path.resolve(options.projectRoot))
@@ -199,8 +230,11 @@ function bundledCandidates(options: ResolveMdbookOptions): string[] {
   if (dirname) roots.add(path.resolve(dirname, '..', '..'))
 
   for (const root of roots) {
+    for (const version of MDBOOK_VERSIONS) {
+      result.push(path.join(root, 'resources', 'mdbook', version, 'mdbook.exe'))
+      result.push(path.join(root, 'tools', `mdbook-${version}`, 'mdbook.exe'))
+    }
     result.push(path.join(root, 'resources', 'mdbook', 'mdbook.exe'))
-    result.push(path.join(root, 'tools', 'mdbook-0.4.40', 'mdbook.exe'))
   }
   return dedupe(result)
 }

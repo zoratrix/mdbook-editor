@@ -2,8 +2,10 @@
 
 Локальный визуальный редактор учебников для [mdBook](https://rust-lang.github.io/mdBook/)
 на Windows. Книга остаётся обычными Markdown-файлами, а сборка и
-предпросмотр выполняются настоящим **mdBook 0.4.40**, встроенным в
-приложение. После установки интернет не нужен.
+предпросмотр выполняются настоящим mdBook, встроенным в приложение:
+**0.5.4** для книг с новой темой (например, collab-book) и **0.4.40** для
+книг, которые собирались прежней версией редактора. После установки
+интернет не нужен.
 
 ## Возможности
 
@@ -19,8 +21,16 @@
   неизвестные конструкции сохраняются;
 - предпросмотр и сборка встроенным mdBook, журнал восстановления после сбоя;
 - создание новой книги и достройка обычной папки с `.md`-файлами в книгу;
-- центрирование изображений в книге (файл `mdbook-editor.css` +
-  `additional-css` в `book.toml`).
+- визуальные HTML-блоки витрины: `hero` и сетка карточек материалов
+  показываются с картинкой, кнопками и карточками, а не как HTML-код;
+  текст, ссылки и номера правятся по полям, классы/обёртки/target/rel
+  сохраняются;
+- книги с собственной темой (папка `theme/`, `output.html.theme` или свои
+  `additional-css`) открываются без изменения `book.toml` — старый
+  `mdbook-editor.css` к ним не подключается; для книг без темы прежнее
+  центрирование изображений остаётся;
+- версия mdBook выбирается автоматически по книге и переключается в строке
+  состояния (см. ниже).
 
 ## Скачать и установить
 
@@ -43,14 +53,15 @@ Workflow [`.github/workflows/build-windows.yml`](.github/workflows/build-windows
 при пуше тега версии:
 
 ```powershell
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 Workflow на `windows-latest`:
 
 1. ставит зависимости (`npm ci`);
-2. скачивает официальный mdBook 0.4.40 для Windows x64 в `resources/mdbook/`;
+2. скачивает официальные mdBook 0.5.4 и 0.4.40 для Windows x64 в
+   `resources/mdbook/<версия>/`;
 3. собирает приложение (`npm run build`);
 4. собирает установщик, portable и zip через `electron-builder`;
 5. прикрепляет файлы к GitHub Release (для тегов `v*`).
@@ -64,10 +75,15 @@ Workflow на `windows-latest`:
 ```powershell
 npm ci
 
-# mdBook 0.4.40 — положить в resources/mdbook/mdbook.exe
-New-Item -ItemType Directory -Force resources\mdbook | Out-Null
-Invoke-WebRequest 'https://github.com/rust-lang/mdBook/releases/download/v0.4.40/mdbook-v0.4.40-x86_64-pc-windows-msvc.zip' -OutFile mdbook.zip
-Expand-Archive mdbook.zip resources\mdbook -Force
+# mdBook 0.5.4 и 0.4.40 — в resources\mdbook\<версия>\mdbook.exe
+foreach ($version in '0.5.4', '0.4.40') {
+  $dir = "resources\mdbook\$version"
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  Invoke-WebRequest "https://github.com/rust-lang/mdBook/releases/download/v$version/mdbook-v$version-x86_64-pc-windows-msvc.zip" -OutFile mdbook.zip
+  Expand-Archive mdbook.zip $dir -Force
+  Remove-Item mdbook.zip
+  Invoke-WebRequest "https://raw.githubusercontent.com/rust-lang/mdBook/v$version/LICENSE" -OutFile "$dir\LICENSE"
+}
 
 npm run build
 npx electron-builder --win nsis portable zip
@@ -82,6 +98,22 @@ npm run dev          # разработка
 npm run typecheck    # проверка типов
 npm test             # тесты (требуют локальные тестовые книги в tests/)
 ```
+
+## Версия mdBook
+
+В `resources/mdbook/<версия>/` лежат два официальных бинарника. В режиме
+**«авто»** (по умолчанию) редактор смотрит на книгу: если `theme/index.hbs`
+использует разметку mdBook 0.5 (id вида `mdbook-content`, `mdbook-sidebar`),
+или в `book.toml` есть новые поля 0.5 (`sidebar-header-nav`,
+`definition-lists`, `admonitions`), берётся 0.5.4. Иначе остаётся 0.4.40 —
+книги без темы собираются ровно как прежде. В строке состояния рядом с
+версией mdBook можно принудительно выбрать `0.5.4` или `0.4.40`; выбор
+хранится в настройках (`mdbookVersion`). Явный путь `mdbookPath` из
+настроек, как и раньше, главнее встроенных бинарников.
+
+Книги с собственной темой редактор не переоформляет: `book.toml` и файлы
+темы остаются как были, `mdbook-editor.css` не создаётся. Для книг без темы
+поведение прежнее — `mdbook-editor.css` подключается автоматически.
 
 ## Структура
 

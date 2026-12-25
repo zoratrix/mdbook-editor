@@ -27,16 +27,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Download mdBook 0.4.40
+      - name: Download mdBook 0.5.4 and 0.4.40
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path resources/mdbook | Out-Null
-          Invoke-WebRequest -Uri 'https://github.com/rust-lang/mdBook/releases/download/v0.4.40/mdbook-v0.4.40-x86_64-pc-windows-msvc.zip' -OutFile mdbook.zip
-          Expand-Archive -Path mdbook.zip -DestinationPath resources/mdbook -Force
-          Remove-Item mdbook.zip
-          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/rust-lang/mdBook/v0.4.40/LICENSE' -OutFile resources/mdbook/LICENSE
-          & resources/mdbook/mdbook.exe --version
+          foreach ($version in '0.5.4', '0.4.40') {
+            $dir = "resources/mdbook/$version"
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            Invoke-WebRequest -Uri "https://github.com/rust-lang/mdBook/releases/download/v$version/mdbook-v$version-x86_64-pc-windows-msvc.zip" -OutFile mdbook.zip
+            Expand-Archive -Path mdbook.zip -DestinationPath $dir -Force
+            Remove-Item mdbook.zip
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/rust-lang/mdBook/v$version/LICENSE" -OutFile "$dir/LICENSE"
+            & "$dir/mdbook.exe" --version
+          }
 
       - name: Build application
         run: npm run build

@@ -151,3 +151,68 @@ describe('isBuildFailure / formatBuildErrors / describeExitCode', () => {
     expect(describeExitCode(1)).toContain('сбой')
   })
 })
+
+
+// ─── Настоящие логи mdBook 0.5.4 ─────────────────────────────────────────────
+
+const v054MissingChapter = [
+  'ERROR failed to read chapter `missing.md`',
+  '\tCaused by: Не удается найти указанный файл. (os error 2)'
+].join('\n')
+
+const v054BadToml = [
+  'ERROR Invalid configuration file',
+  '\tCaused by: TOML parse error at line 1, column 7',
+  '  |',
+  '1 | [book',
+  '  |       ^',
+  'unclosed table, expected `]`'
+].join('\n')
+
+const v054UnknownField = [
+  ' INFO Book building has started',
+  'ERROR Failed to deserialize `output.html`',
+  '\tCaused by: unknown field `curly-quotes`, expected one of `theme`, `default-theme`',
+  ' INFO HTML book written to `C:\\book\\book`'
+].join('\n')
+
+const v054MissingSummary = [
+  'ERROR failed to read `C:\\book\\src\\SUMMARY.md`',
+  '\tCaused by: Не удается найти указанный файл. (os error 2)'
+].join('\n')
+
+describe('parseBuildLog: формат mdBook 0.5.4', () => {
+  it('failed to read chapter', () => {
+    const errors = parseBuildLog(v054MissingChapter)
+    expect(errors).toHaveLength(1)
+    expect(errors[0].severity).toBe('error')
+    expect(errors[0].file).toBe('missing.md')
+    expect(errors[0].humanMessage).toContain('Не удалось прочитать главу')
+    expect(errors[0].causedBy).toContain('os error 2')
+  })
+
+  it('Invalid configuration file с координатами TOML', () => {
+    const errors = parseBuildLog(v054BadToml)
+    expect(errors).toHaveLength(1)
+    expect(errors[0].line).toBe(1)
+    expect(errors[0].column).toBe(7)
+    expect(errors[0].humanMessage).toContain('book.toml')
+  })
+
+  it('Failed to deserialize выводится как ошибка настроек, даже если код возврата 0', () => {
+    const errors = parseBuildLog(v054UnknownField)
+    expect(errors).toHaveLength(1)
+    expect(errors[0].severity).toBe('error')
+    expect(errors[0].humanMessage).toContain('book.toml')
+    expect(errors[0].humanMessage).toContain('output.html')
+    expect(errors[0].humanMessage).toContain('curly-quotes')
+    expect(isBuildFailure(0, errors)).toBe(true)
+  })
+
+  it('failed to read ...SUMMARY.md', () => {
+    const errors = parseBuildLog(v054MissingSummary)
+    expect(errors).toHaveLength(1)
+    expect(errors[0].file).toMatch(/SUMMARY\.md$/)
+    expect(errors[0].humanMessage).toContain('Не найден SUMMARY.md')
+  })
+})

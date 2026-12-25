@@ -18,6 +18,7 @@ import type {
   BookFolderInfo,
   BuildError,
   BuildOutcome,
+  MdbookVersionPreference,
   PageCreateInput,
   PageData,
   PagesResult,
@@ -440,6 +441,23 @@ export default function App() {
       }
     } catch {
       /* оформление книги не критично для открытия */
+    }
+  }
+
+  /** Переключает предпочтительную версию mdBook и переоткрывает книгу. */
+  const changeMdbookVersion = async (preference: MdbookVersionPreference): Promise<void> => {
+    try {
+      if (dirtyRef.current) {
+        const saved = await saveNow()
+        if (!saved || !saved.ok) return
+      }
+      const updated = await getApi().setSettings({ mdbookVersion: preference })
+      setSettings(updated)
+      if (!bookRef.current) return
+      const data = await getApi().openBook(bookRef.current.config.root)
+      await openBookData(data)
+    } catch (error) {
+      pushToast('error', `Не удалось переключить mdBook: ${errorMessage(error)}`)
     }
   }
 
@@ -1352,6 +1370,8 @@ export default function App() {
             words={words}
             chars={chars}
             mdbook={book.mdbook}
+            mdbookPreference={settings?.mdbookVersion ?? 'auto'}
+            onMdbookVersionChange={(preference) => void changeMdbookVersion(preference)}
           />
         </main>
       </div>

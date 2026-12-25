@@ -1,6 +1,6 @@
 {
   "name": "mdbook-editor",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "Локальный визуальный редактор учебников mdBook",
   "author": "Ekaterina Urbakh",

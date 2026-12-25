@@ -11,6 +11,7 @@ import {
   type ResolveMdbookOptions
 } from '../main/mdbook'
 import { projectService } from '../main/project'
+import { preferredMdbookVersion } from '../main/mdbook/book-version'
 import type { BuildError, BuildOutcome, MdBookInfo, PreviewState } from '../shared/types'
 import type { SettingsStore } from './settings'
 
@@ -45,7 +46,15 @@ export class MdbookManager {
 
     await this.dispose()
     try {
-      this.resolution = await resolveMdbook(this.settings.get().mdbookPath, this.locateOptions())
+      const settings = this.settings.get()
+      const options = this.locateOptions()
+      this.resolution = await resolveMdbook(settings.mdbookPath, {
+        ...options,
+        preferredVersion: preferredMdbookVersion(config.root, settings.mdbookVersion)
+      })
+      if (!this.resolution.found && !settings.mdbookPath?.trim()) {
+        this.resolution = await resolveMdbook(settings.mdbookPath, options)
+      }
     } catch (error) {
       this.log(`mdbook: ошибка поиска: ${error instanceof Error ? error.message : String(error)}`)
       this.resolution = {
@@ -60,7 +69,7 @@ export class MdbookManager {
         ...this.resolution,
         error:
           this.resolution.error ??
-          'mdBook не найден. Установите mdBook 0.4.40 или укажите путь в настройках.'
+          'mdBook не найден. Установите mdBook 0.5.4 (или 0.4.40) или укажите путь в настройках.'
       }
       return toMdBookInfo(this.resolution)
     }

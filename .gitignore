@@ -48,7 +48,7 @@ spikes/**/out-probe/
 spikes/**/userdata/
 
 # локальные копии бинарников и тестовые книги пользователя
-resources/mdbook/mdbook.exe
+resources/mdbook/
 test-books/
 .npm-cache/
 

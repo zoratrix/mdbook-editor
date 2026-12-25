@@ -816,3 +816,389 @@
   color: var(--danger, #ff7b72);
 }
 
+
+/* ─── Визуальные HTML-блоки витрины: hero и карточки материалов ─────────── */
+
+.book-block {
+  margin: 1.1em 0;
+  border: 1px solid var(--border, #e2e6ef);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  overflow: hidden;
+}
+
+.book-block.ProseMirror-selectednode {
+  outline: 2px solid var(--accent, #4b5de4);
+  outline-offset: 2px;
+}
+
+.book-block__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border, #e6e8ee);
+  background: var(--surface-2, #f6f7fa);
+}
+
+.book-block__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft, #eef0ff);
+  color: var(--accent-strong, #3b49c9);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.book-block__hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-faint, #9aa1ad);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-block__edit {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong, #cfd6e4);
+  border-radius: 7px;
+  background: var(--surface, #fff);
+  color: var(--text-soft, #3d4658);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.book-block__edit:hover {
+  border-color: var(--accent, #4b5de4);
+  color: var(--accent-strong, #3b49c9);
+}
+
+/* Предпросмотр блока повторяет оформление светлой темы книги. */
+.page-editor .ProseMirror .book-block__preview {
+  padding: 18px 16px;
+  background: #ffffff;
+  color: #1d2340;
+  font-family: 'Onest', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.page-editor .ProseMirror .book-block__preview * {
+  box-sizing: border-box;
+}
+
+.page-editor .ProseMirror .book-block__preview .hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(150px, 0.72fr);
+  gap: 16px;
+  align-items: center;
+  margin: 0;
+  padding: 30px 22px 28px 30px;
+  overflow: hidden;
+  border: 1px solid #e2dbfa;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 92% 15%, rgba(255, 255, 255, 0.72) 0 2px, transparent 3px) 0 0 / 24px 24px,
+    linear-gradient(135deg, #eeeaff 0%, #f5efff 46%, #fff4c5 100%);
+  isolation: isolate;
+}
+
+.page-editor .ProseMirror .book-block__preview .hero::before {
+  position: absolute;
+  z-index: -1;
+  top: -78px;
+  right: 110px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: rgba(255, 225, 105, 0.4);
+  content: '';
+}
+
+.page-editor .ProseMirror .book-block__preview .hero::after {
+  position: absolute;
+  z-index: -1;
+  bottom: -56px;
+  left: -48px;
+  width: 118px;
+  height: 118px;
+  border: 24px solid rgba(197, 227, 255, 0.7);
+  border-radius: 50%;
+  content: '';
+}
+
+.page-editor .ProseMirror .book-block__preview .hero-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.page-editor .ProseMirror .book-block__preview .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff0ae;
+  color: #604c0d;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.page-editor .ProseMirror .book-block__preview .hero .eyebrow {
+  margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #5a4710;
+}
+
+.page-editor .ProseMirror .book-block__preview .marker {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  white-space: nowrap;
+}
+
+.page-editor .ProseMirror .book-block__preview .marker::after {
+  position: absolute;
+  z-index: -1;
+  right: -0.06em;
+  bottom: 0.02em;
+  left: -0.04em;
+  height: 0.33em;
+  border-radius: 0.2em;
+  background: #ff8256;
+  content: '';
+  opacity: 0.95;
+  transform: rotate(-1.5deg);
+}
+
+.page-editor .ProseMirror .book-block__preview .hero h1 {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: clamp(26px, 3.1vw, 44px);
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+
+.page-editor .ProseMirror .book-block__preview .hero-lead {
+  max-width: 30em;
+  margin: 0 0 18px;
+  color: #3c4363;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.page-editor .ProseMirror .book-block__preview .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.page-editor .ProseMirror .book-block__preview .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none !important;
+}
+
+.page-editor .ProseMirror .book-block__preview a.button--primary {
+  color: #ffffff !important;
+  background: #5749e8;
+  box-shadow: 0 8px 18px -8px rgba(57, 45, 190, 0.7);
+}
+
+.page-editor .ProseMirror .book-block__preview a.button--ghost {
+  color: #1d2340 !important;
+  border-color: #d9d2f1;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.page-editor .ProseMirror .book-block__preview .hero-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.page-editor .ProseMirror .book-block__preview .hero-art img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  filter: drop-shadow(0 24px 28px rgba(48, 39, 113, 0.13));
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card {
+  --card-accent-soft: #d8d1ff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  padding: 14px 14px 13px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  color: #1d2340 !important;
+  text-decoration: none !important;
+  isolation: isolate;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card::before {
+  position: absolute;
+  z-index: -1;
+  top: -37px;
+  right: -30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--card-accent-soft);
+  content: '';
+  opacity: 0.72;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card--lilac {
+  background: #eeeaff;
+  border-color: #dfd8ff;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card--peach {
+  --card-accent-soft: #ffd3bc;
+  background: #ffede2;
+  border-color: #ffdcca;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card--mint {
+  --card-accent-soft: #b6eedf;
+  background: #e5f8f1;
+  border-color: #cfede4;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-number {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.74);
+  color: #1d2340;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card-title {
+  margin: 22px 0 0;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 760;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.page-editor .ProseMirror .book-block__preview .lesson-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: #3c33c3;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.page-editor .ProseMirror .book-block__preview a {
+  cursor: default;
+}
+
+/* Поля модального редактора HTML-блоков. */
+.book-block-fields__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.book-block-fields__row--card {
+  grid-template-columns: 90px minmax(0, 1fr);
+}
+
+.book-block-fields__row .form__field {
+  margin-bottom: 0;
+}
+
+.book-block-card-field {
+  margin: 0 0 14px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border, #e2e6ef);
+  border-radius: 10px;
+}
+
+.book-block-card-field:last-child {
+  margin-bottom: 0;
+}
+
+.book-block-card-field__legend {
+  padding: 0 6px;
+  color: var(--text-soft, #3d4658);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.book-block-card-field .form__field + .form__field,
+.book-block-card-field .book-block-fields__row + .book-block-fields__row {
+  margin-top: 10px;
+}
+
+.app--dark .book-block__bar {
+  background: var(--surface-2, #1d222b);
+}
+
+.app--dark .book-block__edit {
+  background: var(--surface-2, #1d222b);
+  color: var(--text-soft, #c4cad6);
+}

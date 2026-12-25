@@ -16,6 +16,7 @@ import {
 } from './mdbook'
 import { projectService } from './project'
 import { getSettings } from './settings'
+import { preferredMdbookVersion } from './mdbook/book-version'
 
 let resolution: MdBookResolution | null = null
 let preview: PreviewService | null = null
@@ -51,13 +52,25 @@ export async function setupMdbook(): Promise<MdBookInfo> {
   if (!config) return { found: false, error: 'Книга не открыта' }
 
   await disposeMdbook()
-  resolution = await resolveMdbook(getSettings().mdbookPath, locateOptions())
+  const settings = getSettings()
+  const options = locateOptions()
+  const preferred = preferredMdbookVersion(config.root, settings.mdbookVersion)
+  resolution = await resolveMdbook(settings.mdbookPath, {
+    ...options,
+    preferredVersion: preferred
+  })
+  if (!resolution.found && !settings.mdbookPath?.trim()) {
+    // Нужной версии нет в этой сборке (например, в dev-режиме скачан один
+    // бинарник) — берём тот mdBook, который есть. Явный путь из настроек
+    // не подменяем: его выбрал пользователь.
+    resolution = await resolveMdbook(settings.mdbookPath, options)
+  }
   if (!resolution.found || !resolution.path) {
     resolution = {
       ...resolution,
       error:
         resolution.error ??
-        'mdBook не найден. Установите mdBook 0.4.40 или укажите путь в настройках.'
+        'mdBook не найден. Установите mdBook 0.5.4 (или 0.4.40) или укажите путь в настройках.'
     }
     return toMdBookInfo(resolution)
   }

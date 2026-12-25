@@ -2,6 +2,10 @@
 // Добавляет в book.toml [output.html] additional-css = ["mdbook-editor.css"]
 // и создаёт сам файл стилей рядом с book.toml. Это работает и для сборки на
 // GitHub Actions, потому что меняются исходники книги.
+//
+// Важно: если у книги уже есть собственная тема (папка theme/, свой
+// output.html.theme или дополнительные стили), редактор НЕ трогает ни
+// book.toml, ни её оформление. Иначе открытие книги ломало бы тему.
 import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
@@ -22,6 +26,35 @@ main img {
 }
 `
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * Причина, по которой оформление книги считается собственным (тема), или
+ * undefined — тогда можно подключать mdbook-editor.css.
+ */
+export function detectCustomTheme(
+  bookRoot: string,
+  data: Record<string, unknown>
+): string | undefined {
+  try {
+    if (fs.statSync(path.join(bookRoot, 'theme')).isDirectory()) return 'папка theme/'
+  } catch {
+    /* папки theme/ нет */
+  }
+  const output = isRecord(data.output) ? data.output : {}
+  const html = isRecord(output.html) ? output.html : {}
+  if (typeof html.theme === 'string' && html.theme.trim()) return 'output.html.theme'
+  const css = Array.isArray(html['additional-css']) ? html['additional-css'] : []
+  const own = css
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0 && item !== STYLE_FILE)
+  if (own.length > 0) return `additional-css: ${own.join(', ')}`
+  return undefined
+}
+
 export async function ensureBookStyle(): Promise<BookStyleResult> {
   const config = projectService.current
   if (!config) return { changed: false, warnings: ['Книга не открыта.'] }
@@ -29,13 +62,6 @@ export async function ensureBookStyle(): Promise<BookStyleResult> {
   let changed = false
 
   try {
-    const cssPath = path.join(config.root, STYLE_FILE)
-    const existingCss = fs.existsSync(cssPath) ? await fsp.readFile(cssPath, 'utf8') : null
-    if (existingCss !== STYLE_CONTENT) {
-      await atomicWriteFile(cssPath, STYLE_CONTENT)
-      changed = true
-    }
-
     const tomlPath = path.join(config.root, 'book.toml')
     const raw = await fsp.readFile(tomlPath, 'utf8')
     let data: Record<string, unknown>
@@ -49,6 +75,25 @@ export async function ensureBookStyle(): Promise<BookStyleResult> {
         ]
       }
     }
+
+    const customTheme = detectCustomTheme(config.root, data)
+    if (customTheme) {
+      // У книги своя тема: не переформатируем TOML и не добавляем старый
+      // mdbook-editor.css (он конфликтует с новым оформлением).
+      return {
+        changed: false,
+        skipped: true,
+        reason: `У книги собственная тема (${customTheme}) — оформление не тронуто.`
+      }
+    }
+
+    const cssPath = path.join(config.root, STYLE_FILE)
+    const existingCss = fs.existsSync(cssPath) ? await fsp.readFile(cssPath, 'utf8') : null
+    if (existingCss !== STYLE_CONTENT) {
+      await atomicWriteFile(cssPath, STYLE_CONTENT)
+      changed = true
+    }
+
     const output = (data.output ?? {}) as Record<string, unknown>
     const html = (output.html ?? {}) as Record<string, unknown>
     const current = Array.isArray(html['additional-css'])

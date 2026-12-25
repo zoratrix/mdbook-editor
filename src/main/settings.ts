@@ -6,6 +6,7 @@ import type { AppSettings } from '../shared/types'
 const DEFAULT_SETTINGS: AppSettings = {
   autoSaveMs: 800,
   theme: 'light',
+  mdbookVersion: 'auto',
   recentBooks: []
 }
 

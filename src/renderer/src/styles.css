@@ -1117,6 +1117,24 @@ a {
   color: var(--warning);
 }
 
+.statusbar__mdbook-version {
+  height: 21px;
+  max-width: 78px;
+  padding: 0 2px 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.statusbar__mdbook-version:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* ─── Модальные окна ────────────────────────────────────────────────────── */
 
 .modal-overlay {

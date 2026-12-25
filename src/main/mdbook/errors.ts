@@ -96,7 +96,7 @@ function toParsedError(record: RawLogRecord): ParsedBuildError {
     .filter((line): line is string => Boolean(line))
   const otherLines = continuation.filter((line) => !/^\s*Caused\s+by:/i.test(line))
 
-  const causedBy = causedByLines.length > 0 ? causedByLines.join('; ') : undefined
+  const causedBy = causedByLines.length > 0 ? [...new Set(causedByLines)].join('; ') : undefined
   const text = [record.message, ...continuation].join('\n')
   const file = extractFile(text)
   const line = extractLine(text)
@@ -149,6 +149,13 @@ function humanize(input: HumanizeInput): string {
   }
   if (lower.includes('invalid configuration file') || lower.includes('could not load configuration')) {
     return `Ошибка в book.toml${location}: ${detail}`
+  }
+  if (lower.includes('failed to deserialize')) {
+    const section = message.match(/`([^`]+)`/)?.[1] ?? 'book.toml'
+    return `Ошибка в настройках ${section} (book.toml)${location}: ${detail}`
+  }
+  if (lower.includes('failed to read') && lower.includes('summary.md')) {
+    return `Не найден SUMMARY.md${file ? `: ${file}` : ''}. ${detail}`
   }
   if (lower.includes('couldn\u2019t open summary.md') || lower.includes("couldn't open summary.md")) {
     return `Не найден SUMMARY.md${file ? `: ${file}` : ''}. ${detail}`

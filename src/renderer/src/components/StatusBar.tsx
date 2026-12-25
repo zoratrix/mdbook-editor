@@ -1,6 +1,6 @@
 // Нижняя строка состояния: путь страницы, объём текста, версия mdBook.
 import { BookMarked, FileText } from 'lucide-react'
-import type { BookData, MdBookInfo, PageData } from '@shared/types'
+import type { BookData, MdBookInfo, MdbookVersionPreference, PageData } from '@shared/types'
 import type { EditorMode } from '../lib/types'
 import { formatCount } from '../lib/utils'
 
@@ -11,6 +11,9 @@ export interface StatusBarProps {
   words: number
   chars: number
   mdbook: MdBookInfo | null
+  /** Предпочтение пользователя: auto или конкретная версия mdBook. */
+  mdbookPreference?: MdbookVersionPreference
+  onMdbookVersionChange?: (preference: MdbookVersionPreference) => void
 }
 
 const MODE_LABELS: Record<EditorMode, string> = {
@@ -19,25 +22,69 @@ const MODE_LABELS: Record<EditorMode, string> = {
   preview: 'Предпросмотр'
 }
 
-function MdbookStatus({ info }: { info: MdBookInfo | null }) {
-  if (!info) return null
+function MdbookStatus({
+  info,
+  preference,
+  onVersionChange
+}: {
+  info: MdBookInfo | null
+  preference: MdbookVersionPreference
+  onVersionChange?: (preference: MdbookVersionPreference) => void
+}) {
+  const picker = onVersionChange ? (
+    <select
+      className="statusbar__mdbook-version"
+      value={preference}
+      onChange={(event) => onVersionChange(event.target.value as MdbookVersionPreference)}
+      title="Версия mdBook: «авто» выбирает её по книге (0.4.40 для книг без темы, 0.5.4 для новой темы)"
+      aria-label="Версия mdBook"
+    >
+      <option value="auto">авто</option>
+      <option value="0.5.4">0.5.4</option>
+      <option value="0.4.40">0.4.40</option>
+    </select>
+  ) : null
+
+  if (!info) {
+    return (
+      <>
+        <span className="statusbar__mdbook">mdBook</span>
+        {picker}
+      </>
+    )
+  }
   if (!info.found) {
     return (
-      <span className="statusbar__mdbook statusbar__mdbook--missing" title={info.error ?? undefined}>
-        mdBook не найден
-      </span>
+      <>
+        <span className="statusbar__mdbook statusbar__mdbook--missing" title={info.error ?? undefined}>
+          mdBook не найден
+        </span>
+        {picker}
+      </>
     )
   }
   return (
-    <span className="statusbar__mdbook" title={info.path ?? undefined}>
-      <BookMarked size={13} />
-      mdBook {info.version ?? ''}
-      {info.bundled ? ' (встроенный)' : ''}
-    </span>
+    <>
+      <span className="statusbar__mdbook" title={info.path ?? undefined}>
+        <BookMarked size={13} />
+        mdBook {info.version ?? ''}
+        {info.bundled ? ' (встроенный)' : ''}
+      </span>
+      {picker}
+    </>
   )
 }
 
-export function StatusBar({ book, page, mode, words, chars, mdbook }: StatusBarProps) {
+export function StatusBar({
+  book,
+  page,
+  mode,
+  words,
+  chars,
+  mdbook,
+  mdbookPreference = 'auto',
+  onMdbookVersionChange
+}: StatusBarProps) {
   return (
     <footer className="statusbar">
       <div className="statusbar__left">
@@ -72,7 +119,15 @@ export function StatusBar({ book, page, mode, words, chars, mdbook }: StatusBarP
         <span className="statusbar__sep" aria-hidden="true">
           ·
         </span>
-        {book ? <MdbookStatus info={mdbook} /> : <span className="statusbar__mdbook">mdBook</span>}
+        {book ? (
+          <MdbookStatus
+            info={mdbook}
+            preference={mdbookPreference}
+            onVersionChange={onMdbookVersionChange}
+          />
+        ) : (
+          <span className="statusbar__mdbook">mdBook</span>
+        )}
       </div>
     </footer>
   )

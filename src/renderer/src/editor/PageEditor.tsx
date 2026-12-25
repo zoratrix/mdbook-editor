@@ -13,6 +13,7 @@ import { EditorToolbar } from '../components/EditorToolbar'
 import { LinkDialog } from '../components/LinkDialog'
 import { SlashMenu, type SlashItem } from '../components/SlashMenu'
 import { AutoBlockIds, BlockMeta, BookImage, DetailsClose, DetailsOpen, RawBlock } from './extensions'
+import { HeroBlock, MaterialsBlock } from './visualBlocks'
 import { createEditorLowlight } from './codeLanguages'
 import {
   buildCanonicalMarkdown,
@@ -349,7 +350,9 @@ const PageEditor = forwardRef<PageEditorHandle, PageEditorProps>(function PageEd
         AutoBlockIds,
         RawBlock,
         DetailsOpen,
-        DetailsClose
+        DetailsClose,
+        HeroBlock,
+        MaterialsBlock
       ],
       content: builtRef.current.doc,
       editable: mode === 'visual',
